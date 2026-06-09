@@ -1,0 +1,30 @@
+[
+  {
+    "id": 1,
+    "name": "Антон Сергеев",
+    "phone": "8 962 818 73 74",
+    "description": "Лучший друг",
+    "avatar": "https://avatars.mds.yandex.net/i?id=2d540cfbcfe9bd6d8e1b85bcbaea99f76156ee3e-13308716-images-thumbs&n=13"
+  },
+  {
+    "id": 2,
+    "name": "Мария Иванова",
+    "phone": "8 999 123 45 67",
+    "description": "Одногруппница",
+    "avatar": "https://avatars.mds.yandex.net/i?id=009a5a9eaea77a231adec37f16f2a86e5aafd736-4499646-images-thumbs&n=13"
+  },
+  {
+    "id": 3,
+    "name": "Иван Петров",
+    "phone": "8 905 777 11 22",
+    "description": "Коллега",
+    "avatar": "https://avatars.mds.yandex.net/i?id=198ae91d461153de5be77f5afe1414be18ff70cf-9229279-images-thumbs&n=13"
+  },
+  {
+    "id": 4,
+    "name": "Лена Павловна",
+    "phone": "8 955 723 75 21",
+    "description": "Коллега",
+    "avatar": "https://avatars.mds.yandex.net/i?id=4960a1c6066550b5a2e42985541d863dd7ca46d3-5191877-images-thumbs&n=13"
+  }
+]

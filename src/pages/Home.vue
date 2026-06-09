@@ -1,1096 +1,432 @@
-<script>
-import bgImage from '../assets/Group 35.png'
+<script setup>
 
-export default {
-  data() {
-    return {
-      showSearch: false,
-      bgImage,
-      footerDocuments: [
+  import { ref, reactive } from 'vue'
+  import contacts from '../contacs.json'
 
-        {
-          title: "О компании",
-          file: "/docs/company.png",
-        },
+  const currentIndex = ref(0)
+  const isEditing = ref(false)
 
-        {
-          title: "Договор оферты",
-          file: "/docs/dogovor.pdf",
-        },
+  const nextContact = () => {
+  currentIndex.value =
+      (currentIndex.value + 1) % contacts.length
+}
 
-        {
-          title: "Политика конфиденциальности",
-          file: "/docs/policy.pdf",
-        },
+  const prevContact = () => {
+  currentIndex.value =
+      (currentIndex.value - 1 + contacts.length) % contacts.length
+}
+  const editedContact = reactive({
+    name: '',
+    phone: '',
+    description: '',
+    avatar: '',
+  })
 
-        {
-          title: "Реквизиты (по запросу)",
-          file: "/docs/req.pdf",
-        },
-      ]
+  function startEdit() {
+    const current = contacts[currentIndex.value]
+
+    editedContact.name = current.name
+    editedContact.phone = current.phone
+    editedContact.description = current.description
+    editedContact.avatar = current.avatar
+
+    isEditing.value = true
+  }
+
+  function saveContact() {
+    contacts[currentIndex.value].name = editedContact.name
+    contacts[currentIndex.value].phone = editedContact.phone
+    contacts[currentIndex.value].description = editedContact.description
+    contacts[currentIndex.value].avatar = editedContact.avatar
+
+    isEditing.value = false
+  }
+
+  function cancelEdit() {
+    isEditing.value = false
+  }
+
+  function changeAvatar(event) {
+    const file = event.target.files[0]
+
+    if (!file) return
+
+    editedContact.avatar = URL.createObjectURL(file)
+  }
+  function deleteContact() {
+    if (contacts.length === 1) {
+      alert('Нельзя удалить последний контакт')
+      return
     }
-  },
 
-  methods: {
-    toggleSearch() {
-      this.showSearch = !this.showSearch
+    contacts.splice(currentIndex.value, 1)
 
-    },
-    scrollToSection(sectionId) {
-      const element =
-          document.getElementById(sectionId)
-
-      if (element) {
-        element.scrollIntoView({
-          behavior: 'smooth'
-        })
-      }
+    if (currentIndex.value >= contacts.length) {
+      currentIndex.value = contacts.length - 1
     }
   }
-}
 </script>
+
 <template>
-  <div id="app">
-    <section
-        class="hero"
-        :style="{ backgroundImage: `url(${bgImage})` }">
-      <header class="header">
-        <div class="logo">
-          <span class="logo-main">SE</span>
-          <div class="logo-text">
-            <span>Swiss</span>
-            <span>Escape</span>
+<section class="all">
+  <header class="section-header">
+  <div class="container-header">
+    <button class="button">
+      <router-link to="app1" class="button">Добавить контакт</router-link>
+    </button>
+
+    <h1 class="title">
+      CONTACT
+    </h1>
+
+    <button class="button">
+      <router-link to="app2" class="button">Заметки</router-link>
+    </button>
+  </div>
+</header>
+
+  <div class="section-fc">
+    <div class="container-fc-left">
+      <h1 class="title">
+        Ваши контакты
+      </h1>
+
+      <button class="button" @click="startEdit">
+        Редактировать
+      </button>
+
+      <button class="button" @click="deleteContact">
+        Удалить
+      </button>
+    </div>
+
+    <div class="container-fc-right">
+      <div class="contact">
+        <button class="arrow left" @click="prevContact">
+          ←
+        </button>
+        
+        <div class="contact-card">
+          <img
+              :src="isEditing ? editedContact.avatar : contacts[currentIndex].avatar"
+              class="avatar"
+              alt="avatar"
+          />
+
+          <div v-if="!isEditing">
+            <h2>{{ contacts[currentIndex].name }}</h2>
+
+            <p class="phone">
+              {{ contacts[currentIndex].phone }}
+            </p>
+
+            <div class="description">
+              {{ contacts[currentIndex].description }}
+            </div>
           </div>
-          <img src="../assets/Line 1.png" alt="" class="line">
-        </div>
 
-        <nav class="nav">
-          <a href="#" @click.prevent="scrollToSection('contacts')">Контакты</a>
-          <router-link to="/app5"><a href="#">Отзывы</a></router-link>
-          <router-link to="/app4"><a href="">Туры</a></router-link>
-          <a href="#" @click.prevent="scrollToSection('routes')">Маршруты</a>
+          <div v-else>
 
-          <div class="search-box">
+            <div class="avatar-edit">
+              <label class="avatar-label">
+                +
+                <input
+                    type="file"
+                    accept="image/*"
+                    @change="changeAvatar"
+                    hidden
+                >
+              </label>
+            </div>
 
             <input
-                v-if="showSearch"
-                type="text"
-                placeholder="Поиск"
+                v-model="editedContact.name"
+                class="edit-input1"
             >
 
-            <span @click="toggleSearch">⌕</span>
-          </div>
-
-        </nav>
-      </header>
-
-      <div class="content">
-        <h1>Путешествуйте по
-          Швейцарии, как
-          местные</h1>
-
-        <p>«Швейцария без переплат и
-          языкового барьера».</p>
-
-
-      </div>
-      <div class="buttons">
-       <router-link to="/app2">
-          <button>Рассчитать тур</button>
-        </router-link>
-        <router-link to="/app3">
-          <button>Подать заявку</button>
-        </router-link>
-
-      </div>
-    </section>
-
-
-    <section class="advantages">
-      <div class="advantages__container">
-
-        <div class="advantages__content">
-          <h2>Наши плюсы</h2>
-
-          <div class="advantage-item">
-            <span class="icon"><img src="../assets/aero.png"></span>
-            <p>
-              Билет на все поезда — включим Swiss Travel Pass,
-              вы сэкономите до 50%.
-            </p>
-          </div>
-
-          <div class="advantage-item">
-            <span class="icon"><img src="../assets/home.png"></span>
-            <p>
-              Проживание 3, 4, хостелы или шале — на ваш бюджет.
-            </p>
-          </div>
-
-          <div class="advantage-item">
-            <span class="icon"><img src="../assets/yoga.png"></span>
-            <p>
-              Без скрытых платежей – чаевые, вход в горные музеи и
-              канатные дороги показаны ДО покупки.
-            </p>
-          </div>
-
-          <div class="advantage-item">
-            <span class="icon"><img src="../assets/Ellipse.png"></span>
-            <p>
-              Гастро-бонусы — дегустация сыра/шоколада в каждом втором маршруте.
-            </p>
-          </div>
-        </div>
-
-        <div class="advantages__images">
-          <img
-              src="../assets/image2.png"
-              alt="Горы"
-              class="img-back"
-          />
-          <img
-              src="../assets/image1.png"
-              alt="Город"
-              class="img-front"
-          />
-        </div>
-
-      </div>
-    </section>
-
-
-    <section class="routes" id="routes">
-      <div class="routes__container">
-        <h2>Популярные маршруты</h2>
-
-        <div class="route-card">
-          <img src="../assets/image3.png" alt="Классика за 8 дней">
-          <div class="route-content">
-            <h3>Классика за 8 дней</h3>
-            <p>Цюрих → Люцерн → Интерлакен → Бриенцское озеро → Берн → Женева</p>
-            <span>от 1650 € (включая ж/д билет 2 класса)</span>
-            <router-link to="/app3"><button>Выбрать</button></router-link>
-          </div>
-        </div>
-
-        <div class="route-card">
-          <img src="../assets/image4.png" alt="Горы за 5 дней">
-          <div class="route-content">
-            <h3>Горы за 5 дней</h3>
-            <p>Поезд «Ледниковый экспресс» + ночевка в горной хижине на 2300 м</p>
-            <span>от 2200 €</span>
-            <router-link to="/app3"><button>Выбрать</button></router-link>
-          </div>
-        </div>
-
-        <div class="route-card">
-          <img src="../assets/image5.png" alt="С детьми за 7 дней">
-          <div class="route-content">
-            <h3>С детьми за 7 дней</h3>
-            <p>Зоопарк, Природа, шоколадная фабрика Cailler, музей транспорта</p>
-            <span>от 1800 €</span>
-            <router-link to="/app3"><button>Выбрать</button></router-link>
-          </div>
-        </div>
-
-        <div class="route-card">
-          <img src="../assets/image6.png" alt="Бюджетный вояж">
-          <div class="route-content">
-            <h3>Бюджетный вояж на поездах за 7 дней</h3>
-            <p>Хостелы + завтраки, Swiss Travel Pass 2-го класса, трекинги</p>
-            <span>от 890 €</span>
-            <router-link to="/app3"><button>Выбрать</button></router-link>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <footer class="footer" id="contacts">
-      <header class="header">
-        <div class="logo">
-          <span class="logo-main">SE</span>
-          <div class="logo-text">
-            <span>Swiss</span>
-            <span>Escape</span>
-          </div>
-          <p>© 2025 SwissEscape — Туры по Швейцарии</p>
-        </div>
-        <div class="info">
-          <h3 style="font-weight: normal;">Оплата: Visa / Mastercard / СБП</h3>
-          <h3 style="font-weight: normal;">Туристическая страховка включена в тур</h3>
-          <h3 style="font-weight: normal;">Чеки и ЭДО (электронный документооборот)</h3>
-        </div>
-        <div class="contact">
-          <div class="contact-item">
-            <img src="../assets/phone.png" alt="">
-            <h3 style="font-weight: normal;">+7 (495) 123-45-67  |  info@swiss-escape.ru</h3>
-          </div>
-          <div class="contact-item">
-            <img src="../assets/planet.png" alt="">
-            <h3 style="font-weight: normal;">Telegram | WhatsApp | Instagram</h3>
-          </div>
-
-          <div class="document" style="display: flex; justify-content: space-between; align-items: center; gap: 30px; ">
-            <a
-                v-for="doc in footerDocuments"
-                :key="doc.title"
-                :href="doc.file"
-                download
-                style="
-      text-decoration:none;
-      white-space:nowrap;
-    "
+            <input
+                v-model="editedContact.phone"
+                class="edit-input"
             >
-              {{ doc.title }}
-            </a>
+
+            <textarea
+                v-model="editedContact.description"
+                class="edit-textarea"
+            ></textarea>
+
+            <div class="edit-buttons">
+              <button class="button" @click="saveContact">
+                Сохранить
+              </button>
+
+              <button class="button" @click="cancelEdit">
+                Отмена
+              </button>
+            </div>
+            </div>
           </div>
+        <button class="arrow right" @click="nextContact">
+        →
+      </button>
         </div>
-      </header>
-    </footer>
+    </div>
+
   </div>
+  <footer class="footer">
+    <div class="footer-container">
+
+      <div class="footer-info">
+        <h3>CONTACT</h3>
+        <p>Удобное приложение для хранения контактов и заметок.</p>
+      </div>
+      <div class="footer-author">
+        <p>© 2026 CONTACT</p>
+        <p>Разработано для экзаменационного проекта</p>
+      </div>
+
+    </div>
+  </footer><footer class="section-footer"></footer>
+  </section>
 
 </template>
 
 <style scoped>
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-  font-family: 'Oranienbaum', sans-serif;
+.all{
+  font-family: Arsenal;
 }
 @font-face {
-  font-family: 'Oranienbaum';
-  src: url('../assets/Oranienbaum-Regular.ttf')
-  format('truetype');
+  font-family: 'Arsenal';
+  src: url('../assets/Arsenal Regular.ttf');
 }
-body {
-  font-family: 'Oranienbaum', sans-serif;
-  background: #111;
-}
-
-.hero {
-  position: relative;
+.section-fc{
   width: 100%;
-  height: 100vh;
-  background: #222 center/cover no-repeat;
-
+  height: 80vh;
+  background: url("../assets/bc.png") center/cover no-repeat;
 }
-/* Header */
-.header {
-  position: relative;
-  z-index: 3;
+.section-header{
+  height: 100px;
+  background-color: #081F27;
+  justify-content: space-around;
+}
+.container-header{
   display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  padding: 28px 40px;
+  justify-content: space-evenly;
 }
-
-/* Logo */
-
-.logo {
-  display: flex;
-  align-items: flex-start;
-  color: white;
-  gap: 8px;
+.title{
+  font-size: 59px;
+  color: #C9B1AC;
+  margin-top: 15px;
+  font-weight: normal;
 }
-
-.logo-main {
-  font-size: 130px;
-  line-height: 0.8;
-  font-weight: 400;
-}
-
-.logo-text {
-  display: flex;
-  flex-direction: column;
-  margin-top: 10px;
-  font-size: 45px;
-  line-height: 1;
-}
-.line{
-  position: absolute;
-  margin-top: 110px;
-}
-.nav {
-  display: flex;
-  align-items: center;
-  gap: 45px;
-  background: #1A252F;
-  padding: 14px 26px;
-  border-radius: 50px;
-  width: 1000px;
-}
-.nav a {
-  color: white;
+.button{
+  font-family: Arsenal;
+  background-color: #0D2C36;
   text-decoration: none;
-  font-size: 32px;
-}
+  font-size: 35px;
+  border: none;
+  border-radius: 35px;
+  width: 340px;
+  height: 60px;
+  margin: 20px auto;
+  color: #C9B1AC;
+  cursor: pointer;
 
-.search-box {
+}
+.button:hover{
+  background-color: #133845;
+  text-decoration: none;
+}
+.container-fc-left{
+  display: block;
+  margin-left: 300px;
+  padding-top: 200px;
+  width: 700px;
+}
+.container-fc-left h1{
+  font-size: 95px;
+}
+.container-fc-left button{
+  margin-top: 50px;
+  margin-left: 120px;
+}
+.contact{
+  position: absolute;
   display: flex;
   align-items: center;
-  border: 1px solid rgba(255,255,255,0.6);
-  border-radius: 30px;
-  padding: 16px 26px;
-  width: 400px;
-  margin-left: 10px;
-}
-
-.search-box input {
-  flex: 1;
-  background: transparent;
-  border: none;
-  outline: none;
-  color: white;
-}
-
-.search-box span {
-  color: white;
-  font-size: 18px;
-}
-
-/* Main content */
-.content {
-  position: relative;
-  z-index: 3;
-  padding-left: 50px;
-  padding-top: 90px;
-  color: white;
-  max-width: 700px;
-}
-
-.content h1 {
-  font-size: 68px;
-  line-height: 1.08;
-  font-weight: 400;
-  margin-bottom: 40px;
-}
-
-.content p {
-  font-size: 48px;
-  line-height: 1.4;
-  margin-bottom: 70px;
-}
-
-/* Buttons */
-.buttons {
-  display: flex;
-  gap: 90px;
   justify-content: center;
-  margin-top:200px;
-
+  gap: 30px;
+  margin-left: 1000px;
+  margin-top: -570px;
 }
 
-.buttons button {
-  background: #f4f1ee;
-  border: none;
-  padding: 18px 42px;
-  border-radius: 999px;
-  font-size: 28px;
-  font-family: 'Oranienbaum', sans-serif;
+.contact-card{
+  width: 500px;
+  height: 600px;
+  border: 3px solid #C9B1AC;
+  border-radius: 40px;
+  color: #C9B1AC;
+  backdrop-filter: blur(5px);
+  position: relative;
+}
+
+.avatar{
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-top: 40px;
+  text-align: start;
+  margin-left: 30px;
+}
+
+.contact-card h2{
+  font-family: Arsenal;
+  font-size: 45px;
+  font-weight: normal;
+
+  position: absolute;
+  top: 50px;
+  left: 240px;
+
+  margin: 0;
+  width: 220px;
+
+  text-align: left;
+  word-break: break-word;
+}
+.contact p{
+  font-family: Arsenal;
+  font-size: 55px;
+}
+
+.phone{
+  margin-top: 40px;
+  text-align: center;
+}
+
+.description{
+  width: 400px;
+  min-height: 180px;
+  margin: -10px auto 0;
+  border: 2px solid #C9B1AC;
+  border-radius: 30px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 35px;
+}
+
+.arrow{
+  font-family: Arsenal;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  border: 2px solid #C9B1AC;
+  background: transparent;
+  color: #C9B1AC;
+  font-size: 40px;
   cursor: pointer;
-  transition: 0.25s;
 }
 
-.buttons button:hover {
-  transform: translateY(-2px);
-  background: white;
-}
-.advantages {
-  padding: 80px 40px;
-  background: #f5f5f5;
-  font-family: "Georgia", serif;
+.arrow:hover{
+  background: rgba(255,255,255,0.1);
 }
 
-.advantages__container {
+.avatar-edit{
+  margin-top: 20px;
+  margin-left: -275px;
+  text-align: center;
+}
+
+.avatar-label{
+  display: inline-block;
+  padding: 1px 14px;
+  border: 2px solid #C9B1AC;
+  border-radius: 30px;
+  cursor: pointer;
+  font-size: 30px;
+  color: #C9B1AC;
+  position: absolute;
+  margin-top: -150px;
+  margin-left: -95px;
+}
+.edit-input1{
+  font-family: Arsenal;
+  position: absolute;
+  margin-top: -290px;
+  margin-left: 220px;
+  font-size: 25px;
+  display: inline-block;
+  padding: 20px 20px;
+  border: 2px solid #C9B1AC;
+  border-radius: 35px;
+  cursor: pointer;
+  color: #C9B1AC;
+  width: 200px;
+  background: transparent;
+}
+.edit-input{
+  font-family: Arsenal;
+  position: absolute;
+  margin-top: -200px;
+  margin-left: 220px;
+  font-size: 25px;
+  display: inline-block;
+  padding: 20px 20px;
+  border: 2px solid #C9B1AC;
+  border-radius: 35px;
+  cursor: pointer;
+  color: #C9B1AC;
+  width: 200px;
+  background: transparent;
+}
+.edit-buttons{
+  position: relative;
+  text-align: center;
+  margin-top: 140px;
+}
+.edit-textarea{
+  font-family: Arsenal;
+  position: absolute;
+  margin-top: -100px;
+  margin-left: 80px;
+  font-size: 25px;
+  display: inline-block;
+  padding: 20px 20px;
+  border: 2px solid #C9B1AC;
+  border-radius: 35px;
+  cursor: pointer;
+  color: #C9B1AC;
+  width: 300px;
+  background: transparent;
+}
+.footer{
+  width: 100%;
+  background: #081F27;
+  border-top: 2px solid #C9B1AC;
+  padding: 25px 0;
+  font-family: Arsenal;
+}
+
+.footer-container{
   max-width: 1400px;
   margin: 0 auto;
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
-  gap: 60px;
-}
-
-.advantages__content {
-  flex: 1;
-}
-
-.advantages h2 {
-  font-size: 72px;
-  font-weight: 400;
-  margin-bottom: 80px;
-  line-height: 1;
   align-items: center;
-  margin-left: 80px;
+  color: #C9B1AC;
 }
-
-.advantage-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 20px;
-  margin-bottom: 35px;
-  max-width: 650px;
-}
-
-.icon {
+.footer-info h3{
   font-size: 32px;
-  line-height: 1;
-  margin-top: 4px;
-}
-
-.advantage-item p {
-  font-size: 30px;
-  line-height: 1.3;
-  margin: 0;
-  color:#36494C;
-}
-
-.advantages__images {
-  position: relative;
-  width: 600px;
-  height: 600px;
-  flex-shrink: 0;
-  margin-top: 60px;
-}
-
-.advantages__images img {
-  object-fit: cover;
-  position: absolute;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.15);
-}
-
-.img-back {
-  width: 400px;
-  height: 450px;
-  top: 0;
-  left: 0;
-}
-
-.img-front {
-  width: 400px;
-  height: 450px;
-  bottom: 0;
-  right: 0;
-}
-.routes {
-  background: #eef2f1;
-  padding: 60px 30px;
-  font-family: "Georgia", serif;
-}
-
-.routes__container {
-  max-width: 1200px;
-  margin: 0 auto;
-}
-
-.routes h2 {
-  font-size: 56px;
-  font-weight: 400;
-  margin-left: 300px;
-  justify-content: center;
-  align-items: center;
-}
-
-.route-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-around;
-  gap: 70px;
-  padding: 70px 0;
-  border-top: 1px solid #7b8a87;
-}
-
-.route-card:first-of-type {
-  border-top: none;
-}
-
-.route-card img {
-  width: 550px;
-  height: 350px;
-  object-fit: cover;
-  flex-shrink: 0;
-}
-
-.route-content {
-  flex: 1;
-}
-
-.route-content h3 {
-  font-size: 60px;
-  font-weight: 400;
   margin-bottom: 10px;
-  line-height: 1.1;
-  color: #39504A;
-}
-
-.route-content p {
-  font-size: 30px;
-  margin-bottom: 10px;
-  line-height: 1.4;
-  color: #39504A;
-}
-
-.route-content span {
-  display: block;
-  font-size: 32px;
-  margin-bottom: 20px;
-}
-
-.route-content button {
-  padding: 18px 60px;
-  border: none;
-  border-radius: 40px;
-  background: #8b9a96;
-  color: white;
-  font-size: 29px;
-  font-family: inherit;
-  cursor: pointer;
-  transition: 0.3s;
-}
-
-.route-content button:hover {
-  background: #73817d;
-}
-footer {
-  background: #5E6B6E;
-  height: 180px;
-
-}
-footer p {
-  position: absolute;
-  z-index: 3;
-  margin-top: 115px;
-  margin-right: 90px;
-  color: white;
-}
-footer p {
-  font-size: 18px;
-  line-height: 1.08;
-  font-weight: 400;
-}
-.info{
-  position: absolute;
-  justify-content: center;
-  align-items: center;
-  margin-left: 500px;
-  line-height: 1.58;
-  color: white;
   font-weight: normal;
-  font-size: 17px;
-  margin-top: 10px;
 }
-.contact{
-  position: absolute;
-  margin-left: 1100px;
+.footer-info p,
+.footer-author p{
+  font-size: 18px;
 }
-.contact-item{
-  display: flex;
-  align-items: center;
-  padding: 10px;
-  justify-content: space-around;
 
-}
-.contact-item h3{
-  font-size: 19px;
-  color: white;
-}
-.document {
-  position: absolute;
-  display: flex;
-  margin-left: -500px;
-  margin-top: 10px;
-}
-.document a{
-  font-size: 16px;
-  justify-content: space-around;
-  color: white;
-}
-@media (max-width: 768px) {
-
-
-  .hero {
-    height: auto;
-    padding-bottom: 60px;
-  }
-
-  .header {
-    flex-direction: column;
-    align-items: center;
-    padding: 20px;
-    gap: 25px;
-  }
-
-  .logo {
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-  }
-
-  .logo-main {
-    font-size: 90px;
-  }
-
-  .logo-text {
-    font-size: 32px;
-    margin-top: -10px;
-    align-items: center;
-  }
-
-  .line {
-    display: none;
-  }
-
-  .nav {
-    width: 100%;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 18px;
-    padding: 18px;
-    border-radius: 25px;
-  }
-
-  .nav a {
-    font-size: 22px;
-  }
-
-  .search-box {
-    width: 100%;
-    margin-left: 0;
-  }
-
-
-  .content {
-    padding: 30px 20px;
-    text-align: center;
-    max-width: 100%;
-  }
-
-  .content h1 {
-    font-size: 42px;
-    margin-bottom: 25px;
-  }
-
-  .content p {
-    font-size: 28px;
-    margin-bottom: 40px;
-  }
-
-  .buttons {
-    flex-direction: column;
-    align-items: center;
-    gap: 25px;
-    margin-top: 30px;
-  }
-
-  .buttons button {
-    width: 280px;
-    font-size: 24px;
-  }
-
-  .advantages {
-    padding: 50px 20px;
-  }
-
-  .advantages__container {
-    flex-direction: column;
-    gap: 40px;
-  }
-
-  .advantages h2 {
-    font-size: 42px;
-    margin: 0 0 40px;
-    text-align: center;
-  }
-
-  .advantages__images {
-    order: 1;
-    width: 100%;
-    height: 420px;
-    margin-top: 0;
-  }
-
-  .img-back {
-    width: 220px;
-    height: 260px;
-    left: 0;
-  }
-
-  .img-front {
-    width: 220px;
-    height: 260px;
-    right: 0;
-  }
-
-
-  .advantages__content {
-    order: 2;
-  }
-
-  .advantage-item {
-    max-width: 100%;
-    align-items: flex-start;
-  }
-
-  .advantage-item p {
-    font-size: 22px;
-  }
-
-
-  .routes {
-    padding: 50px 20px;
-  }
-
-  .routes h2 {
-    font-size: 42px;
-    margin-left: 0;
-    text-align: center;
-    margin-bottom: 40px;
-  }
-
-  .route-card {
-    flex-direction: column;
-    gap: 25px;
-    padding: 40px 0;
-  }
-
-  .route-card img {
-    width: 100%;
-    height: 240px;
-  }
-
-  .route-content {
-    text-align: center;
-  }
-
-  .route-content h3 {
-    font-size: 36px;
-  }
-
-  .route-content p {
-    font-size: 22px;
-  }
-
-  .route-content span {
-    font-size: 24px;
-  }
-
-  .route-content button {
-    width: 220px;
-    font-size: 24px;
-  }
-
-  footer {
-    height: auto;
-    padding: 40px 20px;
-  }
-
-  footer .header {
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 35px;
-  }
-
-  footer .logo {
-    position: static;
-    align-items: center;
-  }
-
-  footer p {
-    position: static;
-    margin: 0;
-    margin-top: 10px;
-  }
-
-  .info {
-    position: static;
-    margin: 0;
-    font-size: 18px;
-  }
-
-  .contact {
-    position: static;
-    margin: 0;
-    width: 100%;
-  }
-
-  .contact-item {
-    justify-content: center;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-
-  .contact-item h3 {
-    font-size: 18px;
-  }
-
-
-  .document {
-    position: static;
-    margin: 20px 0 0;
-    flex-direction: column;
-    gap: 15px;
-    align-items: center;
-  }
-
-  .document a {
-    font-size: 18px;
-  }
-
-}
-@media (max-width: 700px) {
-  .hero {
-    height: auto;
-    padding-bottom: 50px;
-  }
-
-  .header {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 20px;
-    gap: 25px;
-  }
-
-  .nav {
-    order: 1;
-    width: 100%;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 14px;
-    padding: 16px;
-    border-radius: 24px;
-  }
-
-  .nav a {
-    font-size: 20px;
-  }
-
-  .search-box {
-    width: 100%;
-    margin-left: 0;
-  }
-  .logo {
-    order: 2;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-  }
-
-  .logo-main {
-    font-size: 90px;
-    line-height: 1;
-  }
-
-  .logo-text {
-    font-size: 30px;
-    margin-top: -10px;
-    align-items: center;
-  }
-
-  .line {
-    display: none;
-  }
-
-  .content {
-    padding: 20px;
-    text-align: center;
-    max-width: 100%;
-  }
-
-  .content h1 {
-    font-size: 40px;
-    line-height: 1.2;
-    margin-bottom: 25px;
-  }
-
-  .content p {
-    font-size: 28px;
-    margin-bottom: 35px;
-  }
-
-
-  .buttons {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 20px;
-    margin-top: 20px;
-  }
-
-  .buttons button {
-    width: 260px;
-    font-size: 22px;
-  }
-
-  .advantages {
-    padding: 50px 20px;
-  }
-
-  .advantages__container {
-    display: flex;
-    flex-direction: column;
-    gap: 40px;
-  }
-
-  .advantages h2 {
-    font-size: 42px;
-    text-align: center;
-    margin: 0 0 30px;
-  }
-
-  .advantages__images {
-    order: 1;
-    position: relative;
-    width: 100%;
-    height: 320px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-  }
-
-  .advantages__images img {
-    position: absolute;
-    object-fit: cover;
-  }
-
-  .img-back {
-    width: 180px;
-    height: 240px;
-    left: 20px;
-    top: 0;
-  }
-
-  .img-front {
-    width: 180px;
-    height: 240px;
-    right: 20px;
-    bottom: 0;
-  }
-
-  .advantages__content {
-    order: 2;
-  }
-
-  .advantage-item {
-    max-width: 100%;
-    gap: 15px;
-    align-items: flex-start;
-  }
-
-  .advantage-item p {
-    font-size: 20px;
-    line-height: 1.4;
-  }
-
-  .icon img {
-    width: 28px;
-  }
-
-  .routes {
-    padding: 50px 20px;
-  }
-
-  .routes h2 {
-    font-size: 40px;
-    margin: 0 0 35px;
-    text-align: center;
-  }
-
-  .route-card {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    padding: 35px 0;
-  }
-
-  .route-card img {
-    width: 100%;
-    height: 220px;
-    object-fit: cover;
-  }
-
-  .route-content {
-    text-align: center;
-  }
-
-  .route-content h3 {
-    font-size: 34px;
-  }
-
-  .route-content p {
-    font-size: 21px;
-  }
-
-  .route-content span {
-    font-size: 22px;
-  }
-
-  .route-content button {
-    width: 220px;
-    font-size: 22px;
-  }
-
-  footer {
-    height: auto;
-    padding: 40px 20px;
-  }
-
-  footer .header {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 30px;
-    text-align: center;
-  }
-
-  footer .logo {
-    order: 1;
-  }
-
-  .info {
-    order: 2;
-    position: static;
-    margin: 0;
-    font-size: 17px;
-    line-height: 1.6;
-  }
-
-  .contact {
-    order: 3;
-    position: static;
-    margin: 0;
-    width: 100%;
-  }
-
-  .contact-item {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-
-  .contact-item h3 {
-    font-size: 17px;
-  }
-
-  .document {
-    order: 4;
-    position: static;
-    margin: 15px 0 0;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    align-items: center;
-  }
-
-  .document a {
-    font-size: 17px;
-  }
-
+.footer-author{
+  text-align: right;
 }
 </style>
